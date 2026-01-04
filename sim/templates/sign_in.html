@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Login Page</title>
+  <script src="https://accounts.google.com/gsi/client" async></script>
+  <style>
+    /* --- Reset & Base --- */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #121212;
+      overflow: hidden;
+      color: #fff;
+    }
+
+    /* --- Music beats background --- */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle at center, rgba(255,255,255,0.05), transparent 70%);
+      animation: beatBackground 2s ease-in-out infinite;
+      z-index: -1;
+    }
+
+    @keyframes beatBackground {
+      0%, 100% { transform: scale(1); opacity: 0.2; }
+      50% { transform: scale(1.2); opacity: 0.5; }
+    }
+
+    /* Container */
+    .container {
+      background: #1f1f1f;
+      padding: 40px 30px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      text-align: center;
+      width: 360px;
+      max-width: 90%;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .container:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+    }
+
+    img {
+      border-radius: 50%;
+      width: 100px;
+      height: 100px;
+      object-fit: cover;
+      margin: 20px 0;
+      transition: transform 0.3s;
+    }
+
+    img:hover {
+      transform: scale(1.05);
+    }
+
+    p {
+      margin: 10px 0;
+      font-size: 1rem;
+      color: #ddd;
+    }
+
+    a {
+      color: #1db954;
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.3s;
+    }
+
+    a:hover {
+      color: #1ed760;
+      text-decoration: underline;
+    }
+
+    /* --- Google Sign-In Button --- */
+    .g_id_signin {
+      margin-top: 25px;
+      transition: transform 0.2s;
+    }
+
+    /* Remove black overlay, only subtle scale on hover */
+    .g_id_signin:hover {
+      transform: scale(1.05);
+      box-shadow: none; /* Remove black/colored shadow */
+      opacity: 0.95;    /* Slight transparency on hover instead of black */
+    }
+
+    /* Fade-in animations */
+    .container, img, p, .g_id_signin {
+      opacity: 0;
+      animation: fadeIn 0.8s forwards;
+    }
+
+    .container { animation-delay: 0.1s; }
+    img { animation-delay: 0.3s; }
+    p { animation-delay: 0.5s; }
+    .g_id_signin { animation-delay: 0.7s; }
+
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    {% if request.session.user_data %}
+    <div>
+      <p>Hi {{ request.session.user_data.given_name }} 🙂</p>
+      <p>Your email is {{ request.session.user_data.email }}</p>
+      <img src="{{ request.session.user_data.picture }}" alt="User picture" />
+      <p>Click here to <a href="/sign-out">Sign out</a></p>
+    </div>
+    {% else %}
+    <div>
+      <p>Hi there 🙂</p>
+      <p>Click below to sign in with Google</p>
+      <div id="g_id_onload"
+           data-client_id="768611904342-at2b2dpbhh6go42c5hf88nkt7of039u4.apps.googleusercontent.com"
+           data-context="signin"
+           data-ux_mode="redirect"
+           data-login_uri="http://localhost:8000/auth-receiver"
+           data-auto_prompt="false">
+      </div>
+
+      <div class="g_id_signin"
+           data-type="standard"
+           data-shape="rectangular"
+           data-theme="outline"
+           data-text="signin_with"
+           data-size="large"
+           data-logo_alignment="left">
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</body>
+</html>
